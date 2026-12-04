@@ -369,14 +369,14 @@ static void test_free_returns_memory_and_resets(void) {
     assert(c.max == WC_CENSUS_MAX_DEVICES);
 
     const uint8_t mac[6] = {0x00, 0x1B, 0x21, 0, 0, 1};
-    const size_t before = heap_in_use();
+    const long before = live_allocations();
     for (int i = 0; i < HEAP_PASSES; i++) {
         wc_census_init(&c);
         WcSignature s = sig_of(mac, NULL, NULL);
         wc_census_add(&c, &s);
         wc_census_free(&c);
     }
-    assert(heap_in_use() <= before + HEAP_SLACK);
+    assert(live_allocations() == before);
 }
 
 static void test_capacity_grows_by_chunks_up_to_the_ceiling(void) {
