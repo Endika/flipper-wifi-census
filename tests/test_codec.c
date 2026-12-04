@@ -383,11 +383,11 @@ static void test_read_replaces_what_the_census_held(void) {
     assert(wc_capture_read(&m, &c, buf, n));
     assert(c.count == 1);
 
-    const size_t before = heap_in_use();
+    const long before = live_allocations();
     for (int i = 0; i < HEAP_PASSES; i++) {
         assert(wc_capture_read(&m, &c, buf, n));
     }
-    assert(heap_in_use() <= before + HEAP_SLACK);
+    assert(live_allocations() == before);
     wc_census_free(&c);
 }
 
@@ -412,11 +412,11 @@ static void test_a_damaged_record_leaves_nothing_loaded(void) {
     assert(!wc_capture_read(&m, &c, buf, n));
     assert(c.count == 0 && c.devices == NULL && c.capacity == 0);
 
-    const size_t before = heap_in_use();
+    const long before = live_allocations();
     for (int i = 0; i < HEAP_PASSES; i++) {
         assert(!wc_capture_read(&m, &c, buf, n));
     }
-    assert(heap_in_use() <= before + HEAP_SLACK);
+    assert(live_allocations() == before);
     wc_census_free(&src);
 }
 
