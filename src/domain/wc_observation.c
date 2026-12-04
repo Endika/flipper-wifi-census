@@ -20,7 +20,9 @@ static const OuiEntry k_oui_table[] = {
 #include "src/domain/wc_oui_table.inc"
 };
 
-WcVendor wc_oui_vendor(const uint8_t mac[6]) {
+// Vendor from the OUI (first 3 bytes). Only meaningful for a stable MAC; a randomized MAC
+// always returns WcVendorUnknown. Backed by a small table of well-known OUIs, not exhaustive.
+static WcVendor wc_oui_vendor(const uint8_t mac[6]) {
     // no table OUI has the locally-administered bit set, so the scan finds nothing for a random MAC
     // anyway mull-ignore-next: cxx_replace_scalar_call_zr
     if (wc_mac_is_random(mac)) {
