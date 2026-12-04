@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/Endika/flipper-wifi-census/compare/v0.1.32...v0.1.33) (2026-12-04)
+
+
+### Bug Fixes
+
+* rebuild for firmware 1.5.1 (API 88.2) ([cbeb5ba](https://github.com/Endika/flipper-wifi-census/commit/cbeb5badbfde4875ac74e8b6bfb08c69df870131))
+
 ## [0.1.32](https://github.com/Endika/flipper-wifi-census/compare/v0.1.31...v0.1.32) (2026-12-04)
 
 
