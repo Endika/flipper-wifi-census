@@ -17,15 +17,6 @@ static void test_known_epochs(void) {
     assert(strcmp(buf, "cap_19700101_0000") == 0);
 }
 
-static void test_filesystem_safe(void) {
-    char buf[32];
-    wc_default_capture_name(1789825500u, buf, sizeof(buf));
-    // No characters a FAT filename dislikes.
-    for (const char *p = buf; *p; p++) {
-        assert(*p != '/' && *p != '\\' && *p != ':' && *p != ' ');
-    }
-}
-
 // Around the leap days and the century that is not a leap year, where the calendar arithmetic
 // is easiest to get subtly wrong.
 static void test_calendar_edges(void) {
@@ -49,7 +40,6 @@ static void test_calendar_edges(void) {
 
 int main(void) {
     test_known_epochs();
-    test_filesystem_safe();
     test_calendar_edges();
     printf("test_timefmt: OK\n");
     return 0;

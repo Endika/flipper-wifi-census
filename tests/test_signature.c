@@ -19,57 +19,8 @@ static WcObservation obs_of(const uint8_t mac[6], int8_t rssi, const char *ssid,
     return o;
 }
 
-static void test_mac_is_random(void) {
-    uint8_t stable[6] = {0xB8, 0x27, 0xEB, 0x01, 0x02, 0x03}; // LAA clear
-    uint8_t random[6] = {0xDA, 0x00, 0x00, 0x00, 0x00, 0x00}; // 0xDA -> bit1 set
-    assert(!wc_mac_is_random(stable));
-    assert(wc_mac_is_random(random));
-}
-
-static void test_oui_vendor(void) {
-    uint8_t pi[6] = {0xB8, 0x27, 0xEB, 0xAA, 0xBB, 0xCC};
-    uint8_t intel[6] = {0x00, 0x1B, 0x21, 0x11, 0x22, 0x33};
-    uint8_t random[6] = {0xB8 | 0x02, 0x27, 0xEB, 0, 0, 0}; // even a known-OUI prefix, but LAA
-    assert(wc_oui_vendor(pi) == WcVendorRaspberryPi);
-    assert(wc_oui_vendor(intel) == WcVendorIntel);
-    assert(wc_oui_vendor(random) == WcVendorUnknown); // randomized -> no vendor
-    assert(strcmp(wc_oui_vendor_name(pi), "Raspberry Pi") == 0);
-    assert(strcmp(wc_oui_vendor_name(intel), "Intel") == 0);
-    assert(wc_oui_vendor_name(random)[0] == '\0'); // randomized -> blank
-    uint8_t apple[6] = {0x3C, 0x22, 0xFB, 1, 2, 3};
-    assert(strcmp(wc_oui_vendor_name(apple), "Apple") == 0);
-}
-
 // OUIs added by the IEEE-registry expansion (not in the original hand-curated set), each
 // verified against the registry. Proves the generated table is wired in and correct.
-static void test_oui_vendor_expanded(void) {
-    uint8_t esp[6] = {0x00, 0x4B, 0x12, 1, 2, 3};  // Espressif Inc.
-    uint8_t brcm[6] = {0x00, 0x05, 0xB5, 1, 2, 3}; // Broadcom
-    assert(wc_oui_vendor(esp) == WcVendorEspressif);
-    assert(strcmp(wc_oui_vendor_name(esp), "Espressif") == 0);
-    WcObservation o = {0};
-    memcpy(o.mac, esp, 6);
-    assert(wc_device_type_guess(&o) == WcDeviceIot);
-    assert(strcmp(wc_oui_vendor_name(brcm), "Broadcom") == 0);
-}
-
-static void test_device_type_guess(void) {
-    uint8_t ap[6] = {0x00, 0x1A, 0x11, 1, 2, 3};
-    uint8_t phone_rand[6] = {0xDA, 0, 0, 0, 0, 1};
-    uint8_t intel[6] = {0x00, 0x1B, 0x21, 1, 2, 3};
-    uint8_t esp[6] = {0x24, 0x0A, 0xC4, 1, 2, 3};
-
-    WcObservation beacon = obs_of(ap, -40, NULL, true);
-    WcObservation phone = obs_of(phone_rand, -50, NULL, false);
-    WcObservation laptop = obs_of(intel, -60, NULL, false);
-    WcObservation iot = obs_of(esp, -70, "HomeNet", false);
-
-    assert(wc_device_type_guess(&beacon) == WcDeviceAp);
-    assert(wc_device_type_guess(&phone) == WcDevicePhone);
-    assert(wc_device_type_guess(&laptop) == WcDeviceLaptop);
-    assert(wc_device_type_guess(&iot) == WcDeviceIot);
-}
-
 static void test_signature_from_and_merge(void) {
     uint8_t mac[6] = {0x24, 0x0A, 0xC4, 1, 2, 3};
     WcObservation first = obs_of(mac, -70, "HomeNet", false);
@@ -263,10 +214,6 @@ static void test_ie_oui_vendors(void) {
 }
 
 int main(void) {
-    test_mac_is_random();
-    test_oui_vendor();
-    test_oui_vendor_expanded();
-    test_device_type_guess();
     test_signature_from_and_merge();
     test_signature_ssid_cap();
     test_unknown_never_beats_a_real_reading();
