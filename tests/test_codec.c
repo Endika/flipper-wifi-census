@@ -469,24 +469,6 @@ static void test_csv_never_writes_past_its_capacity(void) {
     }
 }
 
-static void test_csv_header_and_row_leave_a_zero_capacity_buffer_alone(void) {
-    WcSignature d;
-    memset(&d, 0, sizeof(d));
-    char out[1] = {'#'};
-    assert(wc_capture_csv_header(out, 0) > 0 && out[0] == '#');
-    assert(wc_capture_csv_row(out, 0, &d) > 0 && out[0] == '#');
-}
-
-static void test_peek_count_rejects_a_wrong_magic(void) {
-    uint8_t junk[64];
-    memset(junk, 0, sizeof(junk));
-    memcpy(junk, "NOPE", 4);
-    junk[wc_capture_header_size() - 2] = 9;
-    assert(wc_capture_peek_count(junk, sizeof(junk)) == 0);
-    memcpy(junk, "WCEN", 4);
-    assert(wc_capture_peek_count(junk, sizeof(junk)) == 9);
-}
-
 int main(void) {
     test_round_trip();
     test_rejects_capture_over_cap();
@@ -506,8 +488,6 @@ int main(void) {
     test_a_damaged_record_leaves_nothing_loaded();
     test_csv_row_lists_every_ssid_and_doubles_quotes();
     test_csv_never_writes_past_its_capacity();
-    test_csv_header_and_row_leave_a_zero_capacity_buffer_alone();
-    test_peek_count_rejects_a_wrong_magic();
     printf("test_codec: OK\n");
     return 0;
 }

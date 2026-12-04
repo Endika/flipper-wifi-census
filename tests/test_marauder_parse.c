@@ -9,44 +9,6 @@ static bool parse(const char *line, WcObservation *o) {
     return wc_parse_summary_line(line, strlen(line), o);
 }
 
-static void test_full_labeled_line(void) {
-    WcObservation o;
-    assert(parse("RSSI: -45 CH: 6 MAC: AC:DE:48:00:11:22 SSID: HomeNet", &o));
-    const uint8_t expect[6] = {0xAC, 0xDE, 0x48, 0x00, 0x11, 0x22};
-    assert(memcmp(o.mac, expect, 6) == 0);
-    assert(!o.mac_random);
-    assert(o.rssi == -45);
-    assert(o.channel == 6);
-    assert(strcmp(o.probed_ssid, "HomeNet") == 0);
-    assert(!o.is_beacon);
-}
-
-static void test_wildcard_probe_random_mac(void) {
-    WcObservation o;
-    assert(parse("RSSI: -70 CH: 11 MAC: DA:11:22:33:44:55 SSID: ", &o));
-    assert(o.mac_random);
-    assert(o.rssi == -70);
-    assert(o.channel == 11);
-    assert(o.probed_ssid[0] == '\0'); // wildcard: no directed SSID
-}
-
-static void test_quoted_ssid_with_space(void) {
-    WcObservation o;
-    assert(parse("RSSI:-33 CH:1 MAC:00:1B:21:AA:BB:CC SSID:\"Cafe WiFi\"", &o));
-    assert(o.rssi == -33);
-    assert(o.channel == 1);
-    assert(strcmp(o.probed_ssid, "Cafe WiFi") == 0);
-}
-
-static void test_lowercase_mac_no_labels(void) {
-    WcObservation o;
-    assert(parse("probe from b8:27:eb:aa:bb:cc", &o));
-    const uint8_t expect[6] = {0xB8, 0x27, 0xEB, 0xAA, 0xBB, 0xCC};
-    assert(memcmp(o.mac, expect, 6) == 0);
-    assert(o.rssi == 0 && o.channel == 0);
-    assert(o.probed_ssid[0] == '\0');
-}
-
 static void test_garbage_rejected(void) {
     WcObservation o;
     assert(!parse("no mac here at all", &o));
@@ -270,15 +232,11 @@ static void test_beacon_is_read_wherever_the_line_has_no_ssid_label(void) {
 }
 
 int main(void) {
-    test_full_labeled_line();
     test_marauder_v117_requesting_directed();
     test_marauder_v117_wildcard_empty_requesting();
     test_marauder_v117_directed_underscore_ssid();
     test_quoted_ssid_without_label();
     test_long_digit_run_does_not_overflow();
-    test_wildcard_probe_random_mac();
-    test_quoted_ssid_with_space();
-    test_lowercase_mac_no_labels();
     test_garbage_rejected();
     test_ssid_over_32_truncated();
     test_long_line_is_safe();

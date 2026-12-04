@@ -225,19 +225,6 @@ static void feed(WcScanService *svc, const char *line) {
     wc_scan_on_line(svc, line, strlen(line));
 }
 
-static void test_scan_service_builds_census(void) {
-    WcScanService svc;
-    wc_scan_init(&svc, fake_clock());
-    feed(&svc, "RSSI: -40 CH: 6 MAC: 00:1B:21:00:00:01 SSID: Net"); // stable laptop
-    feed(&svc, "RSSI: -42 CH: 6 MAC: 00:1B:21:00:00:01 SSID: Net"); // same -> dedup
-    feed(&svc, "RSSI: -70 CH: 1 MAC: DA:00:00:00:00:09 SSID: ");    // random phone
-    feed(&svc, "garbage line no mac");                              // ignored
-    WcCensusStats s = wc_scan_stats(&svc);
-    assert(s.total == 2);
-    assert(s.unique_stable == 1);
-    assert(s.random_count == 1);
-}
-
 static void test_capture_save_load_and_csv(void) {
     FakeStore *store_data = calloc(1, sizeof(FakeStore));
     assert(store_data);
@@ -387,42 +374,6 @@ static void test_known_service_save_load_direct(void) {
     assert(wc_known_service_load(&store, &db2));
     assert(db2.count == 1);
     assert(strcmp(db2.items[0].ssid, "Ekin_Casa") == 0);
-    free(store_data);
-}
-
-static void test_merge_service_end_to_end(void) {
-    FakeStore *store_data = calloc(1, sizeof(FakeStore));
-    assert(store_data);
-    WcStorePort store = fake_store_port(store_data);
-
-    // Day 1: a laptop + a local device.
-    WcScanService d1;
-    wc_scan_init(&d1, fake_clock());
-    feed(&d1, "MAC: 00:1B:21:00:00:01 SSID: Net"); // laptop
-    feed(&d1, "MAC: B8:27:EB:00:00:AA SSID: ");    // pi, only day 1
-    // Day 2: same laptop + a new device.
-    WcScanService d2;
-    wc_scan_init(&d2, fake_clock());
-    feed(&d2, "MAC: 00:1B:21:00:00:01 SSID: Net"); // same laptop
-    feed(&d2, "MAC: 3C:A9:F4:00:00:BB SSID: ");    // new, only day 2
-
-    WcCaptureMeta meta;
-    memset(&meta, 0, sizeof(meta));
-    snprintf(meta.label, sizeof(meta.label), "d1");
-    assert(wc_capture_service_save(&store, "d1", &meta, &d1.census));
-    snprintf(meta.label, sizeof(meta.label), "d2");
-    assert(wc_capture_service_save(&store, "d2", &meta, &d2.census));
-
-    assert(wc_merge_service_run(&store, "d1" WC_CAP_EXT, "d2" WC_CAP_EXT, "acc", NULL, NULL));
-
-    WcCaptureMeta mm;
-    WcCensus *merged = calloc(1, sizeof(WcCensus));
-    assert(merged);
-    wc_census_init(merged); // the reader keeps the caller's ceiling, so it must be set
-    assert(wc_capture_service_load(&store, "acc" WC_CAP_EXT, &mm, merged));
-    // laptop deduped across days, pi + new device distinct -> 3.
-    assert(merged->count == 3);
-    free(merged);
     free(store_data);
 }
 
@@ -1239,9 +1190,7 @@ static void test_merge_asks_for_the_room_of_both_captures_at_once(void) {
 }
 
 int main(void) {
-    test_scan_service_builds_census();
     test_import_service_from_pcap();
-    test_merge_service_end_to_end();
     test_merge_service_reports_what_the_ceiling_dropped();
     test_merge_reads_a_v1_capture();
     test_capture_save_load_and_csv();

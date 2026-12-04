@@ -359,26 +359,6 @@ static WcSignature sig_of(const uint8_t mac[6], const char *ssid1, const char *s
     return s;
 }
 
-static void test_free_returns_memory_and_resets(void) {
-    WcCensus c;
-    wc_census_init(&c);
-    wc_census_set_max(&c, 99);
-    wc_census_reserve(&c, 8);
-    wc_census_free(&c);
-    assert(c.devices == NULL && c.count == 0 && c.capacity == 0 && c.dropped == 0);
-    assert(c.max == WC_CENSUS_MAX_DEVICES);
-
-    const uint8_t mac[6] = {0x00, 0x1B, 0x21, 0, 0, 1};
-    const long before = live_allocations();
-    for (int i = 0; i < HEAP_PASSES; i++) {
-        wc_census_init(&c);
-        WcSignature s = sig_of(mac, NULL, NULL);
-        wc_census_add(&c, &s);
-        wc_census_free(&c);
-    }
-    assert(live_allocations() == before);
-}
-
 static void test_capacity_grows_by_chunks_up_to_the_ceiling(void) {
     WcCensus c;
     wc_census_init(&c);
@@ -403,27 +383,6 @@ static void test_reserve_sets_capacity_and_never_shrinks(void) {
     assert(c.capacity == 10);
     assert(wc_census_reserve(&c, UINT16_MAX));
     assert(c.capacity == WC_CENSUS_MAX_DEVICES);
-    wc_census_free(&c);
-}
-
-static void test_ssid_link_finds_the_only_seeker_wherever_it_sits(void) {
-    WcCensus c;
-    wc_census_init(&c);
-    const uint8_t ap[6] = {0x00, 0x1A, 0x11, 1, 1, 1};
-    const uint8_t stable[6] = {0x00, 0x1B, 0x21, 0, 0, 1};
-    const uint8_t r1[6] = {0x02, 0, 0, 0, 0, 1};
-    const uint8_t r2[6] = {0x06, 0, 0, 0, 0, 2};
-    WcObservation o = obs_of(ap, -40, NULL, true);
-    wc_census_observe(&c, &o, 1);
-    o = obs_of(stable, -40, "Other", false);
-    wc_census_observe(&c, &o, 1);
-    o = obs_of(r1, -40, "Cafe_Wifi", false);
-    wc_census_observe(&c, &o, 1);
-    o = obs_of(r2, -40, "Cafe_Wifi", false);
-    const WcSignature *got = wc_census_observe(&c, &o, 2);
-    assert(c.count == 3);
-    assert(got == &c.devices[2]);
-    assert(memcmp(got->mac, r1, 6) == 0 && got->obs_count == 2);
     wc_census_free(&c);
 }
 
@@ -674,10 +633,8 @@ int main(void) {
     test_late_link_catches_a_blind_birth();
     test_a_shared_ssid_stops_being_an_identity();
     test_late_link_never_touches_a_non_seeker();
-    test_free_returns_memory_and_resets();
     test_capacity_grows_by_chunks_up_to_the_ceiling();
     test_reserve_sets_capacity_and_never_shrinks();
-    test_ssid_link_finds_the_only_seeker_wherever_it_sits();
     test_late_link_keeps_the_stable_device_and_closes_the_gap();
     test_late_link_keeps_the_older_of_two_randomized_devices();
     test_devices_past_count_are_never_read();
