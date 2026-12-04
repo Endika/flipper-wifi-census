@@ -214,16 +214,16 @@ static void test_compare_walks_every_device_of_both_sides(void) {
     wc_census_add(&a, &s);
     s = sig_of(r1, NULL, NULL);
     wc_census_add(&a, &s);
-    s = sig_of(ghost, "ghost", NULL);
+    s = sig_of(ghost, "G", NULL);
     wc_census_add(&a, &s);
     a.count = 3;
     s = sig_of(m3, NULL, NULL);
     wc_census_add(&b, &s);
-    s = sig_of(r2, NULL, NULL);
+    s = sig_of(r2, "G", NULL);
     wc_census_add(&b, &s);
     s = sig_of(m2, NULL, NULL);
     wc_census_add(&b, &s);
-    s = sig_of(ghost, "ghost", NULL);
+    s = sig_of(m1, NULL, NULL);
     wc_census_add(&b, &s);
     b.count = 3;
 

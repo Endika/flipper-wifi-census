@@ -277,6 +277,8 @@ static void test_beacon_is_read_wherever_the_line_has_no_ssid_label(void) {
     assert(o.is_beacon && strcmp(o.probed_ssid, "Net") == 0);
     assert(parse("MAC: 00:1B:21:00:00:01 ESSID: BEACON", &o));
     assert(!o.is_beacon);
+    assert(parse("MAC: 00:1B:21:00:00:01 ESSID: xBEACON", &o));
+    assert(!o.is_beacon);
 }
 
 int main(void) {
