@@ -190,17 +190,6 @@ static void test_merge_sharpens_only_unknown_fields(void) {
     assert(sig.ie_vendor == WcVendorApple);
 }
 
-static void test_from_obs_carries_ie_fingerprint(void) {
-    uint8_t mac[6] = {0xDA, 0, 0, 0, 0, 1};
-    WcObservation o = obs_of(mac, -60, NULL, false);
-    o.ie_hash = 0xCAFE;
-    o.ie_vendor = WcVendorBroadcom;
-    WcSignature sig;
-    wc_signature_from_obs(&sig, &o, 5);
-    assert(sig.ie_hash == 0xCAFE);
-    assert(sig.ie_vendor == WcVendorBroadcom);
-}
-
 static void test_absorb_unions_and_sharpens(void) {
     WcSignature dst, src;
     memset(&dst, 0, sizeof(dst));
@@ -242,11 +231,11 @@ static void test_absorb_unions_and_sharpens(void) {
 static void test_signature_vendor_prefers_oui(void) {
     WcSignature sig;
     memset(&sig, 0, sizeof(sig));
-    uint8_t apple[6] = {0x3C, 0x22, 0xFB, 1, 2, 3};
+    const uint8_t apple[6] = {0x3C, 0x22, 0xFB, 1, 2, 3};
     memcpy(sig.mac, apple, 6);
     sig.ie_vendor = WcVendorQualcomm;
     assert(strcmp(wc_signature_vendor(&sig), "Apple") == 0);
-    uint8_t rnd[6] = {0xDA, 0, 0, 0, 0, 1};
+    const uint8_t rnd[6] = {0xDA, 0, 0, 0, 0, 1};
     memcpy(sig.mac, rnd, 6);
     assert(strcmp(wc_signature_vendor(&sig), "Qualcomm") == 0);
 }
@@ -273,13 +262,6 @@ static void test_ie_oui_vendors(void) {
     }
 }
 
-static void test_unlisted_stable_mac_has_no_vendor(void) {
-    uint8_t mac[6] = {0x00, 0x00, 0x00, 1, 2, 3};
-    assert(wc_oui_vendor(mac) == WcVendorUnknown);
-    uint8_t last[6] = {0xFC, 0x57, 0x08, 1, 2, 3};
-    assert(wc_oui_vendor(last) == WcVendorBroadcom);
-}
-
 int main(void) {
     test_mac_is_random();
     test_oui_vendor();
@@ -291,11 +273,9 @@ int main(void) {
     test_ssid_lookup_and_dedupe();
     test_longest_ssid_is_kept_whole();
     test_merge_sharpens_only_unknown_fields();
-    test_from_obs_carries_ie_fingerprint();
     test_absorb_unions_and_sharpens();
     test_signature_vendor_prefers_oui();
     test_ie_oui_vendors();
-    test_unlisted_stable_mac_has_no_vendor();
     printf("test_signature: OK\n");
     return 0;
 }

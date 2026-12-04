@@ -420,7 +420,7 @@ static void test_ssid_link_finds_the_only_seeker_wherever_it_sits(void) {
     o = obs_of(r1, -40, "Cafe_Wifi", false);
     wc_census_observe(&c, &o, 1);
     o = obs_of(r2, -40, "Cafe_Wifi", false);
-    WcSignature *got = wc_census_observe(&c, &o, 2);
+    const WcSignature *got = wc_census_observe(&c, &o, 2);
     assert(c.count == 3);
     assert(got == &c.devices[2]);
     assert(memcmp(got->mac, r1, 6) == 0 && got->obs_count == 2);
@@ -446,7 +446,7 @@ static void test_late_link_keeps_the_stable_device_and_closes_the_gap(void) {
     wc_census_observe(&c, &o, 4);
 
     o = obs_of(blind, -40, "Library", false);
-    WcSignature *got = wc_census_observe(&c, &o, 5);
+    const WcSignature *got = wc_census_observe(&c, &o, 5);
     assert(c.count == 3);
     assert(memcmp(c.devices[0].mac, first, 6) == 0);
     assert(memcmp(c.devices[1].mac, middle, 6) == 0);
@@ -472,7 +472,7 @@ static void test_late_link_keeps_the_older_of_two_randomized_devices(void) {
     wc_census_observe(&c, &o, 2);
     // The older device now names the network the younger one already seeks.
     o = obs_of(old_mac, -50, "Bar_Net", false);
-    WcSignature *got = wc_census_observe(&c, &o, 3);
+    const WcSignature *got = wc_census_observe(&c, &o, 3);
     assert(c.count == 1 && got == &c.devices[0]);
     assert(memcmp(got->mac, old_mac, 6) == 0 && got->obs_count == 3);
 
