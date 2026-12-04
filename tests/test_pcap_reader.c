@@ -283,7 +283,10 @@ static void test_stream_pulls_once_while_the_records_fit_the_window(void) {
     size_t n = build(buf, true, 105, 20, 20);
     CountedSrc src = {.data = buf, .len = n};
     Collector c = {0};
-    assert(wc_pcap_stream(pull_counted, &src, collect, &c));
+    {
+        const bool ok = wc_pcap_stream(pull_counted, &src, collect, &c);
+        assert(ok);
+    }
     assert(c.count == 1 && c.last_len == 20);
     assert(src.pulls == 2); // the fill, and the one that finds the end
 }
@@ -291,7 +294,10 @@ static void test_stream_pulls_once_while_the_records_fit_the_window(void) {
 static void test_stream_takes_a_header_only_file_and_both_byte_orders(void) {
     CountedSrc src = {.data = k_gh, .len = sizeof(k_gh)};
     Collector c = {0};
-    assert(wc_pcap_stream(pull_counted, &src, collect, &c));
+    {
+        const bool ok = wc_pcap_stream(pull_counted, &src, collect, &c);
+        assert(ok);
+    }
     assert(c.count == 0);
 
     for (int order = 0; order < 2; order++) {
@@ -299,11 +305,17 @@ static void test_stream_takes_a_header_only_file_and_both_byte_orders(void) {
         size_t n = build(buf, order == 0, 105, 4096, 4096);
         CountedSrc one = {.data = buf, .len = n};
         c = (Collector){0};
-        assert(wc_pcap_stream(pull_counted, &one, collect, &c));
+        {
+            const bool ok = wc_pcap_stream(pull_counted, &one, collect, &c);
+            assert(ok);
+        }
         assert(c.count == 1 && c.last_len == 4096);
         n = build(buf, order == 0, 127, 20, 20);
         CountedSrc other = {.data = buf, .len = n};
-        assert(!wc_pcap_stream(pull_counted, &other, collect, &c));
+        {
+            const bool ok = wc_pcap_stream(pull_counted, &other, collect, &c);
+            assert(!ok);
+        }
     }
 }
 
@@ -312,12 +324,18 @@ static void test_stream_drops_a_record_the_file_cannot_supply(void) {
     size_t n = build(buf, true, 105, 100, 100);
     CountedSrc src = {.data = buf, .len = n - 40};
     Collector c = {0};
-    assert(wc_pcap_stream(pull_counted, &src, collect, &c));
+    {
+        const bool ok = wc_pcap_stream(pull_counted, &src, collect, &c);
+        assert(ok);
+    }
     assert(c.count == 0);
 
     n = build(buf, true, 105, 4097, 0);
     CountedSrc huge = {.data = buf, .len = n};
-    assert(wc_pcap_stream(pull_counted, &huge, collect, &c));
+    {
+        const bool ok = wc_pcap_stream(pull_counted, &huge, collect, &c);
+        assert(ok);
+    }
     assert(c.count == 0);
 }
 

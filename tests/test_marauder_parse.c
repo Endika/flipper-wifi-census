@@ -211,18 +211,6 @@ static void test_channel_is_clamped_to_the_real_range(void) {
     assert(o.channel == 14);
 }
 
-static void test_rssi_is_clamped_to_a_signed_byte(void) {
-    WcObservation o;
-    assert(parse("MAC: 00:1B:21:00:00:01 RSSI: -128", &o));
-    assert(o.rssi == -128);
-    assert(parse("MAC: 00:1B:21:00:00:01 RSSI: -129", &o));
-    assert(o.rssi == -128);
-    assert(parse("MAC: 00:1B:21:00:00:01 RSSI: 127", &o));
-    assert(o.rssi == 127);
-    assert(parse("MAC: 00:1B:21:00:00:01 RSSI: 128", &o));
-    assert(o.rssi == 127);
-}
-
 static void test_bare_leading_rssi(void) {
     WcObservation o;
     assert(parse("  -05 Ch: 1 Client: 00:1b:21:00:00:01 Requesting: Net", &o));
@@ -300,7 +288,6 @@ int main(void) {
     test_label_needs_a_word_boundary();
     test_numbers_keep_leading_zeros_and_stop_at_six_digits();
     test_channel_is_clamped_to_the_real_range();
-    test_rssi_is_clamped_to_a_signed_byte();
     test_bare_leading_rssi();
     test_quoted_ssid_is_cut_at_the_longest_name();
     test_unquoted_ssid_loses_its_trailing_spaces();

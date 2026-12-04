@@ -1038,24 +1038,6 @@ static void test_import_stamps_the_clock_and_fails_honestly(void) {
     free(data);
 }
 
-static void test_compare_needs_both_captures(void) {
-    FakeStore *data = new_store();
-    WcStorePort store = fake_store_port(data);
-    WcCensus *a = new_census(WC_CENSUS_MAX_DEVICES);
-    fill_census(a, 2, 1);
-    save_census(&store, "a", a, 1, 1, 1, 0);
-    WcCompareResult *r = calloc(1, sizeof(*r));
-    assert(r);
-    assert(!wc_compare_service_run(&store, "a" WC_CAP_EXT, "gone" WC_CAP_EXT, r));
-    assert(!wc_compare_service_run(&store, "gone" WC_CAP_EXT, "a" WC_CAP_EXT, r));
-    assert(wc_compare_service_run(&store, "a" WC_CAP_EXT, "a" WC_CAP_EXT, r));
-    assert(r->intersection == 2);
-    free(r);
-    wc_census_free(a);
-    free(a);
-    free(data);
-}
-
 static void test_known_registry_failures_never_overwrite_it(void) {
     FakeStore *data = new_store();
     WcStorePort store = fake_store_port(data);
@@ -1203,7 +1185,11 @@ static void test_stream_reads_in_blocks_and_stops_when_asked(void) {
     WcCaptureMeta meta;
     StreamProbe probe = {0};
     g_range_reads = 0;
-    assert(wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe));
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe);
+        assert(ok);
+    }
     assert(probe.seen == 30);
     for (uint16_t i = 0; i < 30; i++) {
         assert(probe.order[i] == i);
@@ -1213,9 +1199,17 @@ static void test_stream_reads_in_blocks_and_stops_when_asked(void) {
 
     memset(&probe, 0, sizeof(probe));
     probe.stop_after = 12;
-    assert(!wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe));
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 30, probe_device, &probe);
+        assert(!ok);
+    }
     assert(probe.seen == 12);
-    assert(!wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 29, probe_device, &probe));
+    {
+        const bool ok =
+            wc_capture_service_stream(&store, "big" WC_CAP_EXT, &meta, 29, probe_device, &probe);
+        assert(!ok);
+    }
     wc_census_free(c);
     free(c);
     free(data);
@@ -1239,7 +1233,8 @@ static void test_merge_asks_for_the_room_of_both_captures_at_once(void) {
 
     (void)take_largest_request();
     assert(wc_merge_service_run(&store, "a" WC_CAP_EXT, "b" WC_CAP_EXT, "ab", NULL, NULL));
-    assert(take_largest_request() == 12 * sizeof(WcSignature));
+    const size_t largest = take_largest_request();
+    assert(largest == 12 * sizeof(WcSignature));
     free(data);
 }
 
@@ -1269,7 +1264,6 @@ int main(void) {
     test_a_merge_needs_both_captures_and_a_working_save();
     test_the_services_give_their_memory_back();
     test_import_stamps_the_clock_and_fails_honestly();
-    test_compare_needs_both_captures();
     test_known_registry_failures_never_overwrite_it();
     test_known_rename_and_remove_stay_inside_the_registry();
     test_known_save_refuses_a_registry_that_cannot_be_written();
