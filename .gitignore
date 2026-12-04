@@ -1,7 +1,5 @@
-*.o
 *.fap
-build/
-test_wc_*
+/build/
 local.mk
 dist/
 .vscode/
