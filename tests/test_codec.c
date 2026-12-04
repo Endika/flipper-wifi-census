@@ -155,6 +155,7 @@ static void test_read_rejects_bad_input(void) {
     memset(buf, 0, sizeof(buf));
     WcCaptureMeta meta;
     WcCensus c;
+    wc_census_init(&c);
     // too short
     assert(!wc_capture_read(&meta, &c, buf, 3));
     // bad magic (all zeros)
@@ -184,6 +185,7 @@ static void test_read_rejects_truncation(void) {
     size_t n = wc_capture_write(buf, sizeof(buf), &meta, &c);
     WcCaptureMeta m2;
     WcCensus c2;
+    wc_census_init(&c2);
     assert(!wc_capture_read(&m2, &c2, buf, n - 1)); // one byte short -> exact-size check fails
 }
 
