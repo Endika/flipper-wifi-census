@@ -78,7 +78,6 @@ static void format_compare(WcApp *app, const WcCompareResult *r) {
         // snprintf returns what it WOULD have written, so a truncated row must not be added
         // whole: len would run past the buffer and the tail write below would go out of bounds.
         if (n <= 0 || len + (size_t)n >= room) {
-            len = (len < room) ? len : room - 1;
             break; // the row did not fit, so it was not shown
         }
         len += (size_t)n;
